@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriAgent AI — IBM Granite Nutrition Intelligence Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --ibm-blue: #0f62fe;
+    --ibm-blue-dark: #0043ce;
+    --ibm-blue-light: #d0e2ff;
+    --ibm-green: #24a148;
+    --ibm-teal: #009d9a;
+    --ibm-purple: #8a3ffc;
+    --ibm-red: #da1e28;
+    --ibm-orange: #ff832b;
+    --ibm-yellow: #f1c21b;
+    --ibm-gray-10: #f4f4f4;
+    --ibm-gray-20: #e0e0e0;
+    --ibm-gray-50: #8d8d8d;
+    --ibm-gray-80: #393939;
+    --ibm-gray-100: #161616;
+    --white: #ffffff;
+    --sidebar-width: 260px;
+  }
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--ibm-gray-10);
+    color: var(--ibm-gray-100);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--ibm-gray-100);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--ibm-blue);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text h2 { font-size: 16px; font-weight: 600; color: var(--white); }
+  .logo-text span { font-size: 11px; color: var(--ibm-gray-50); letter-spacing: 0.5px; }
+  .sidebar-nav { flex: 1; padding: 12px 0; }
+  .nav-section-title {
+    font-size: 10px; font-weight: 600;
+    color: var(--ibm-gray-50);
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 12px 24px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 24px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    font-size: 14px; color: rgba(255,255,255,0.75);
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+  .nav-item.active {
+    background: rgba(15,98,254,0.2);
+    border-left-color: var(--ibm-blue);
+    color: var(--white);
+  }
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px; color: var(--ibm-gray-50);
+  }
+  .ibm-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(15,98,254,0.2);
+    border: 1px solid rgba(15,98,254,0.4);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 10px; color: #74b1ff; font-weight: 600;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--ibm-gray-20);
+    padding: 0 32px;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 16px; font-weight: 600; color: var(--ibm-gray-100); }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--ibm-blue); color: var(--white); }
+  .btn-primary:hover { background: var(--ibm-blue-dark); }
+  .btn-secondary { background: transparent; color: var(--ibm-blue); border: 1px solid var(--ibm-blue); }
+  .btn-secondary:hover { background: var(--ibm-blue-light); }
+  .btn-ghost { background: transparent; color: var(--ibm-gray-80); }
+  .btn-ghost:hover { background: var(--ibm-gray-10); }
+  .btn-green { background: var(--ibm-green); color: white; }
+  .btn-green:hover { background: #198038; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 32px; }
+  .page.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--ibm-gray-20);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--ibm-gray-100); }
+  .card-subtitle { font-size: 12px; color: var(--ibm-gray-50); margin-top: 2px; }
+
+  /* ===== STAT CARDS ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--ibm-gray-20);
+    padding: 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    transition: box-shadow 0.2s;
+  }
+  .stat-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .stat-icon {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .stat-icon.blue { background: var(--ibm-blue-light); }
+  .stat-icon.green { background: #d9f7be; }
+  .stat-icon.purple { background: #ede8ff; }
+  .stat-icon.orange { background: #fff2e8; }
+  .stat-info {}
+  .stat-value { font-size: 26px; font-weight: 700; color: var(--ibm-gray-100); line-height: 1.1; }
+  .stat-label { font-size: 12px; color: var(--ibm-gray-50); margin-top: 4px; }
+  .stat-trend { font-size: 11px; margin-top: 4px; }
+  .stat-trend.up { color: var(--ibm-green); }
+  .stat-trend.down { color: var(--ibm-red); }
+
+  /* ===== GRID LAYOUTS ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+
+  /* ===== FORMS ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--ibm-gray-80); margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--ibm-gray-20);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--ibm-gray-100);
+    background: var(--white);
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--ibm-blue);
+    box-shadow: 0 0 0 3px rgba(15,98,254,0.1);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .tag-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag {
+    background: var(--ibm-blue-light); color: var(--ibm-blue);
+    padding: 3px 10px; border-radius: 20px; font-size: 12px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tag .remove { cursor: pointer; font-weight: bold; opacity: 0.7; }
+  .tag.red { background: #ffd7d9; color: var(--ibm-red); }
+  .tag.green { background: #defbe6; color: var(--ibm-green); }
+
+  /* ===== CHAT ===== */
+  .chat-container { display: flex; flex-direction: column; height: calc(100vh - 160px); }
+  .chat-messages {
+    flex: 1; overflow-y: auto;
+    padding: 24px;
+    background: var(--ibm-gray-10);
+    border-radius: 8px 8px 0 0;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .message { display: flex; gap: 10px; max-width: 85%; }
+  .message.user { flex-direction: row-reverse; align-self: flex-end; }
+  .message-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ibm-blue);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .message-avatar.user-avatar { background: var(--ibm-teal); }
+  .message-bubble {
+    background: var(--white);
+    border: 1px solid var(--ibm-gray-20);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px; line-height: 1.6;
+    max-width: 100%;
+  }
+  .message.user .message-bubble {
+    background: var(--ibm-blue);
+    color: var(--white);
+    border-color: var(--ibm-blue);
+  }
+  .message-time { font-size: 10px; color: var(--ibm-gray-50); margin-top: 4px; padding: 0 4px; }
+  .chat-input-area {
+    background: var(--white);
+    border: 1px solid var(--ibm-gray-20);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--ibm-gray-20);
+    border-radius: 24px;
+    font-size: 14px;
+    outline: none; resize: none;
+    font-family: inherit;
+    max-height: 120px;
+  }
+  .chat-input:focus { border-color: var(--ibm-blue); }
+  .chat-send-btn {
+    width: 40px; height: 40px;
+    background: var(--ibm-blue);
+    border: none; border-radius: 50%;
+    color: white; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .chat-send-btn:hover { background: var(--ibm-blue-dark); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 0; background: white; border: 1px solid var(--ibm-gray-20); border-top: none; border-bottom: none; }
+  .chip {
+    padding: 4px 12px; border-radius: 20px;
+    background: var(--ibm-blue-light); color: var(--ibm-blue);
+    font-size: 12px; cursor: pointer; border: none;
+    transition: background 0.2s;
+  }
+  .chip:hover { background: #a6c8ff; }
+  .typing { display: flex; align-items: center; gap: 4px; padding: 8px 12px; }
+  .typing-dot { width: 6px; height: 6px; background: var(--ibm-gray-50); border-radius: 50%; animation: typingBounce 1.4s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+
+  /* ===== MEAL LOG ===== */
+  .log-tabs { display: flex; gap: 0; margin-bottom: 20px; border: 1px solid var(--ibm-gray-20); border-radius: 6px; overflow: hidden; }
+  .log-tab {
+    flex: 1; padding: 10px; text-align: center;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    background: var(--white); color: var(--ibm-gray-80);
+    border: none; transition: all 0.2s;
+  }
+  .log-tab.active { background: var(--ibm-blue); color: white; }
+  .log-tab:hover:not(.active) { background: var(--ibm-gray-10); }
+  .log-method { display: none; }
+  .log-method.active { display: block; }
+
+  /* ===== MEAL CARDS ===== */
+  .meal-day {
+    background: var(--white);
+    border: 1px solid var(--ibm-gray-20);
+    border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+  }
+  .meal-day-header {
+    background: var(--ibm-blue);
+    color: white;
+    padding: 12px 20px;
+    font-weight: 600; font-size: 14px;
+    display: flex; justify-content: space-between;
+  }
+  .meal-row {
+    display: grid; grid-template-columns: 100px 1fr auto;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--ibm-gray-10);
+    align-items: center; gap: 12px;
+  }
+  .meal-row:last-child { border-bottom: none; }
+  .meal-type-badge {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-breakfast { background: #fff2e8; color: var(--ibm-orange); }
+  .badge-lunch { background: var(--ibm-blue-light); color: var(--ibm-blue); }
+  .badge-dinner { background: #ede8ff; color: var(--ibm-purple); }
+  .badge-snack { background: #defbe6; color: var(--ibm-green); }
+  .meal-name { font-size: 13px; color: var(--ibm-gray-100); }
+  .meal-cals { font-size: 13px; font-weight: 600; color: var(--ibm-blue); }
+
+  /* ===== PROGRESS BARS ===== */
+  .progress-bar-container { margin-bottom: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--ibm-gray-80); margin-bottom: 4px; }
+  .progress-bar { height: 8px; background: var(--ibm-gray-20); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .progress-fill.blue { background: var(--ibm-blue); }
+  .progress-fill.green { background: var(--ibm-green); }
+  .progress-fill.orange { background: var(--ibm-orange); }
+  .progress-fill.purple { background: var(--ibm-purple); }
+  .progress-fill.red { background: var(--ibm-red); }
+
+  /* ===== ALERTS / NOTIFICATIONS ===== */
+  .alert {
+    padding: 12px 16px; border-radius: 6px;
+    font-size: 13px; margin-bottom: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-info { background: var(--ibm-blue-light); color: #0043ce; border-left: 3px solid var(--ibm-blue); }
+  .alert-success { background: #defbe6; color: #0e6027; border-left: 3px solid var(--ibm-green); }
+  .alert-warning { background: #fff8e1; color: #7c5300; border-left: 3px solid var(--ibm-yellow); }
+  .alert-error { background: #ffd7d9; color: #a2191f; border-left: 3px solid var(--ibm-red); }
+
+  /* ===== AGENT CARDS ===== */
+  .agents-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .agent-card {
+    background: var(--white);
+    border: 1px solid var(--ibm-gray-20);
+    border-radius: 10px; padding: 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .agent-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); }
+  .agent-card-header { display: flex; align-items: center; gap: 14px; }
+  .agent-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .agent-icon.blue { background: var(--ibm-blue-light); }
+  .agent-icon.green { background: #d9f7be; }
+  .agent-icon.purple { background: #ede8ff; }
+  .agent-icon.teal { background: #d9fbfb; }
+  .agent-title { font-size: 15px; font-weight: 600; }
+  .agent-status { font-size: 11px; color: var(--ibm-green); font-weight: 600; }
+  .agent-desc { font-size: 13px; color: var(--ibm-gray-50); line-height: 1.5; }
+  .agent-features { display: flex; flex-wrap: wrap; gap: 6px; }
+  .feature-tag {
+    background: var(--ibm-gray-10); color: var(--ibm-gray-80);
+    padding: 3px 8px; border-radius: 4px; font-size: 11px;
+  }
+
+  /* ===== FOOD SEARCH ===== */
+  .food-result {
+    background: var(--ibm-gray-10);
+    border-radius: 8px; padding: 16px; margin-top: 12px;
+  }
+  .nutrient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .nutrient-item {
+    background: var(--white);
+    border-radius: 6px; padding: 10px; text-align: center;
+    border: 1px solid var(--ibm-gray-20);
+  }
+  .nutrient-value { font-size: 18px; font-weight: 700; color: var(--ibm-blue); }
+  .nutrient-name { font-size: 11px; color: var(--ibm-gray-50); margin-top: 2px; }
+
+  /* ===== HEALTH SCORE ===== */
+  .health-score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    border: 8px solid var(--ibm-green);
+    margin: 0 auto;
+  }
+  .health-score-value { font-size: 32px; font-weight: 700; color: var(--ibm-green); }
+  .health-score-label { font-size: 11px; color: var(--ibm-gray-50); }
+
+  /* ===== TABLE ===== */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    background: var(--ibm-gray-10);
+    padding: 10px 14px;
+    text-align: left; font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--ibm-gray-50);
+    border-bottom: 2px solid var(--ibm-gray-20);
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--ibm-gray-10);
+    color: var(--ibm-gray-100);
+  }
+  .data-table tr:hover td { background: var(--ibm-gray-10); }
+
+  /* ===== LOADING ===== */
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 20px; color: var(--ibm-gray-50); font-size: 14px;
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--ibm-gray-20);
+    border-top-color: var(--ibm-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== TOAST ===== */
+  .toast-container { position: fixed; top: 70px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--ibm-gray-100); color: white;
+    padding: 12px 18px; border-radius: 6px;
+    font-size: 13px; max-width: 320px;
+    display: flex; align-items: center; gap: 8px;
+    animation: slideIn 0.3s ease;
+  }
+  .toast.success { background: var(--ibm-green); }
+  .toast.error { background: var(--ibm-red); }
+  .toast.info { background: var(--ibm-blue); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1200px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2-1 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .agents-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== PROFILE SECTION ===== */
+  .profile-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--ibm-blue); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; flex-shrink: 0;
+  }
+  .bmi-gauge {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px; background: var(--ibm-gray-10);
+    border-radius: 8px; margin-top: 8px;
+  }
+  .condition-list { list-style: none; }
+  .condition-list li {
+    padding: 8px 0; border-bottom: 1px solid var(--ibm-gray-10);
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+  }
+  .condition-list li:last-child { border-bottom: none; }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--ibm-gray-20); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ibm-gray-50); }
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🥦</div>
+    <div class="logo-text">
+      <h2>NutriAgent AI</h2>
+      <span>IBM GRANITE POWERED</span>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <a class="nav-item active" onclick="showPage('dashboard'); return false;" href="#">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a class="nav-item" onclick="showPage('chat'); return false;" href="#">
+      <span class="nav-icon">💬</span> AI Nutrition Chat
+    </a>
+
+    <div class="nav-section-title">Planning</div>
+    <a class="nav-item" onclick="showPage('profile'); return false;" href="#">
+      <span class="nav-icon">👤</span> My Profile
+    </a>
+    <a class="nav-item" onclick="showPage('mealplan'); return false;" href="#">
+      <span class="nav-icon">🍽️</span> Meal Plan
+    </a>
+    <a class="nav-item" onclick="showPage('foodsearch'); return false;" href="#">
+      <span class="nav-icon">🔍</span> Food Search
+    </a>
+
+    <div class="nav-section-title">Tracking</div>
+    <a class="nav-item" onclick="showPage('logging'); return false;" href="#">
+      <span class="nav-icon">📝</span> Log Meals
+    </a>
+    <a class="nav-item" onclick="showPage('analytics'); return false;" href="#">
+      <span class="nav-icon">📈</span> Analytics
+    </a>
+
+    <div class="nav-section-title">Health</div>
+    <a class="nav-item" onclick="showPage('health'); return false;" href="#">
+      <span class="nav-icon">❤️</span> Health Advisory
+    </a>
+    <a class="nav-item" onclick="showPage('agents'); return false;" href="#">
+      <span class="nav-icon">🤖</span> AI Agents
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="ibm-badge">🔷 IBM Granite 4 H Small</div>
+    <div style="margin-top:8px; font-size:10px; color: rgba(255,255,255,0.3);">
+      NutriAgent AI v1.0.0
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span id="currentPageTitle" class="page-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div id="userGreeting" style="font-size:13px; color: var(--ibm-gray-50);">Welcome back!</div>
+      <button class="btn btn-primary" onclick="showPage('logging')">+ Log Meal</button>
+    </div>
+  </div>
+
+  <!-- ======== DASHBOARD PAGE ======== -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">🔥</div>
+        <div class="stat-info">
+          <div class="stat-value" id="dashCalories">0</div>
+          <div class="stat-label">Calories Today</div>
+          <div class="stat-trend up" id="dashCalTrend">Goal: 2000 kcal</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">💪</div>
+        <div class="stat-info">
+          <div class="stat-value" id="dashProtein">0g</div>
+          <div class="stat-label">Protein Today</div>
+          <div class="stat-trend up" id="dashProteinTrend">Goal: 50g</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">📊</div>
+        <div class="stat-info">
+          <div class="stat-value" id="dashHealthScore">—</div>
+          <div class="stat-label">Health Score</div>
+          <div class="stat-trend">Out of 10</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🍽️</div>
+        <div class="stat-info">
+          <div class="stat-value" id="dashMeals">0</div>
+          <div class="stat-label">Meals Logged</div>
+          <div class="stat-trend" id="dashStreak">Streak: 0 days</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <div>
+        <!-- WEEKLY CALORIES CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Weekly Calorie Intake</div>
+              <div class="card-subtitle">Daily calories vs goal (2000 kcal)</div>
+            </div>
+            <button class="btn btn-secondary" onclick="refreshWeeklyChart()">↻ Refresh</button>
+          </div>
+          <canvas id="weeklyCaloriesChart" height="180"></canvas>
+        </div>
+
+        <!-- MACROS CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Macronutrient Distribution</div>
+              <div class="card-subtitle">Today's macro breakdown</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;">
+            <canvas id="macrosPieChart" width="180" height="180"></canvas>
+            <div>
+              <div class="progress-bar-container">
+                <div class="progress-label"><span>Protein</span><span id="proteinPct">0g / 50g</span></div>
+                <div class="progress-bar"><div class="progress-fill green" id="proteinBar" style="width:0%"></div></div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-label"><span>Carbs</span><span id="carbsPct">0g / 275g</span></div>
+                <div class="progress-bar"><div class="progress-fill blue" id="carbsBar" style="width:0%"></div></div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-label"><span>Fat</span><span id="fatPct">0g / 78g</span></div>
+                <div class="progress-bar"><div class="progress-fill orange" id="fatBar" style="width:0%"></div></div>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-label"><span>Fiber</span><span id="fiberPct">0g / 28g</span></div>
+                <div class="progress-bar"><div class="progress-fill purple" id="fiberBar" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- QUICK ACTIONS -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Quick Actions</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn btn-primary" onclick="showPage('logging')" style="width:100%; padding:12px;">📝 Log Today's Meal</button>
+            <button class="btn btn-secondary" onclick="showPage('mealplan')" style="width:100%; padding:12px;">🍽️ View Meal Plan</button>
+            <button class="btn btn-secondary" onclick="showPage('chat')" style="width:100%; padding:12px;">💬 Ask AI Nutritionist</button>
+            <button class="btn btn-secondary" onclick="showPage('health')" style="width:100%; padding:12px;">❤️ Health Advisory</button>
+          </div>
+        </div>
+
+        <!-- TODAY'S TIPS -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">AI Daily Tips</div></div>
+          <div id="dailyTips">
+            <div class="alert alert-info">💡 <span>Drink 8 glasses of water throughout the day to support metabolism and energy levels.</span></div>
+            <div class="alert alert-success">🥗 <span>Include a colorful variety of vegetables in your meals for optimal micronutrient intake.</span></div>
+            <div class="alert alert-warning">⏰ <span>Try to eat your largest meal at lunch rather than dinner for better energy distribution.</span></div>
+          </div>
+        </div>
+
+        <!-- NUTRIENT GOALS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Progress</div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-label"><span>🔥 Calories</span><span id="calProgress">0 / 2000</span></div>
+            <div class="progress-bar"><div class="progress-fill blue" id="calBar" style="width:0%"></div></div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-label"><span>💧 Water</span><span>0 / 8 glasses</span></div>
+            <div class="progress-bar"><div class="progress-fill green" style="width:30%"></div></div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-label"><span>🏃 Exercise</span><span>0 / 30 min</span></div>
+            <div class="progress-bar"><div class="progress-fill purple" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== CHAT PAGE ======== -->
+  <div class="page" id="page-chat">
+    <div class="chat-container">
+      <div class="card-header" style="padding: 0 0 16px;">
+        <div>
+          <div class="card-title">AI Nutrition Assistant</div>
+          <div class="card-subtitle">Powered by IBM Granite 4 H Small · Multi-Agent System Active</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <span style="font-size: 11px; background: #defbe6; color: #0e6027; padding: 4px 10px; border-radius: 20px; font-weight: 600;">● Live</span>
+          <button class="btn btn-ghost" onclick="clearChat()">Clear</button>
+        </div>
+      </div>
+      <div class="quick-chips">
+        <button class="chip" onclick="sendQuickMsg('Create a 7-day meal plan for weight loss')">🍽️ Meal Plan</button>
+        <button class="chip" onclick="sendQuickMsg('What are the best foods for diabetes management?')">🩺 Diabetes Diet</button>
+        <button class="chip" onclick="sendQuickMsg('Show me heart-healthy food recommendations')">❤️ Heart Health</button>
+        <button class="chip" onclick="sendQuickMsg('What is the nutritional value of salmon?')">🐟 Salmon Nutrition</button>
+        <button class="chip" onclick="sendQuickMsg('How many calories should I eat to lose weight?')">🔥 Calorie Goal</button>
+        <button class="chip" onclick="sendQuickMsg('What vitamins and minerals am I likely deficient in?')">💊 Deficiencies</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message">
+          <div class="message-avatar">🤖</div>
+          <div>
+            <div class="message-bubble">
+              <strong>Welcome to NutriAgent AI!</strong> I'm your personal nutrition assistant powered by <strong>IBM Granite 4 H Small</strong>.<br><br>
+              I have <strong>4 specialized AI agents</strong> at my disposal:<br>
+              🔬 <strong>Nutrition Knowledge Agent</strong> — food data & RAG retrieval<br>
+              🍽️ <strong>Diet Recommendation Agent</strong> — personalized meal plans<br>
+              ❤️ <strong>Health Advisory Agent</strong> — preventive health guidance<br>
+              📝 <strong>Food Log Agent</strong> — meal tracking & analysis<br><br>
+              How can I help you today? You can ask me anything about nutrition, diet, or health!
+            </div>
+            <div class="message-time">NutriAgent AI · Just now</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask about nutrition, diet plans, health conditions..." rows="1"
+          onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea>
+        <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== PROFILE PAGE ======== -->
+  <div class="page" id="page-profile">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Personal Profile</div></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" id="pName" placeholder="Your name" value="Alex Johnson">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input class="form-input" id="pAge" type="number" placeholder="30" value="30">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="pGender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input class="form-input" id="pWeight" type="number" placeholder="70" value="70">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Height (cm)</label>
+            <input class="form-input" id="pHeight" type="number" placeholder="170" value="170">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Activity Level</label>
+            <select class="form-select" id="pActivity">
+              <option value="sedentary">Sedentary (desk job)</option>
+              <option value="light">Light (1-2x/week exercise)</option>
+              <option value="moderate" selected>Moderate (3-5x/week)</option>
+              <option value="active">Active (6-7x/week)</option>
+              <option value="very_active">Very Active (athlete)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Health Goal</label>
+          <select class="form-select" id="pGoal">
+            <option value="lose">Lose Weight</option>
+            <option value="maintain" selected>Maintain Weight</option>
+            <option value="gain">Gain Muscle</option>
+            <option value="manage_diabetes">Manage Diabetes</option>
+            <option value="heart_health">Heart Health</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dietary Preference</label>
+          <select class="form-select" id="pDiet">
+            <option value="">No preference</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="keto">Ketogenic</option>
+            <option value="mediterranean">Mediterranean</option>
+            <option value="paleo">Paleo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cuisine Preference</label>
+          <select class="form-select" id="pCuisine">
+            <option value="">No preference</option>
+            <option value="indian">Indian</option>
+            <option value="mediterranean">Mediterranean</option>
+            <option value="asian">Asian</option>
+            <option value="american">American</option>
+            <option value="middle_eastern">Middle Eastern</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Health Conditions (press Enter to add)</label>
+          <input class="form-input" id="conditionInput" placeholder="e.g. Type 2 Diabetes, Hypertension..."
+            onkeydown="if(event.key==='Enter'){addTag('conditionInput','conditionTags','condition')}">
+          <div class="tag-container" id="conditionTags"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Food Allergies (press Enter to add)</label>
+          <input class="form-input" id="allergyInput" placeholder="e.g. Peanuts, Gluten, Dairy..."
+            onkeydown="if(event.key==='Enter'){addTag('allergyInput','allergyTags','allergy')}">
+          <div class="tag-container" id="allergyTags"></div>
+        </div>
+        <button class="btn btn-primary" onclick="calculateRequirements()" style="width:100%">Calculate My Nutrition Requirements</button>
+      </div>
+
+      <div>
+        <div class="card" id="requirementsCard">
+          <div class="card-header"><div class="card-title">Daily Nutrition Requirements</div></div>
+          <div id="requirementsContent">
+            <div class="alert alert-info">Fill in your profile and click "Calculate" to see your personalized nutrition targets.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">BMI & Health Status</div></div>
+          <div id="bmiContent">
+            <div style="text-align:center; padding: 20px;">
+              <div class="health-score-ring" id="bmiRing">
+                <div class="health-score-value" id="bmiValue">—</div>
+                <div class="health-score-label">BMI</div>
+              </div>
+              <div id="bmiCategory" style="margin-top:12px; font-size:14px; color: var(--ibm-gray-50);">Complete profile to calculate BMI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== MEAL PLAN PAGE ======== -->
+  <div class="page" id="page-mealplan">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">AI-Generated Personalized Meal Plan</div>
+          <div class="card-subtitle">Powered by IBM Granite · Based on your health profile</div>
+        </div>
+        <button class="btn btn-primary" onclick="generateMealPlan()">🤖 Generate AI Plan</button>
+      </div>
+      <div id="mealPlanContent">
+        <div class="alert alert-info">Click "Generate AI Plan" to create your personalized 7-day meal plan.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== FOOD SEARCH PAGE ======== -->
+  <div class="page" id="page-foodsearch">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Food Nutrition Search</div>
+        <div class="card-subtitle">RAG-powered nutritional data retrieval</div>
+      </div>
+      <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+        <input class="form-input" id="foodSearchInput" placeholder="Search for any food (e.g. salmon, apple, oatmeal...)"
+          onkeydown="if(event.key==='Enter')searchFood()">
+        <button class="btn btn-primary" onclick="searchFood()">Search</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+        <span style="font-size:12px; color: var(--ibm-gray-50);">Popular:</span>
+        <button class="chip" onclick="quickFoodSearch('salmon')">🐟 Salmon</button>
+        <button class="chip" onclick="quickFoodSearch('apple')">🍎 Apple</button>
+        <button class="chip" onclick="quickFoodSearch('eggs')">🥚 Eggs</button>
+        <button class="chip" onclick="quickFoodSearch('oatmeal')">🌾 Oatmeal</button>
+        <button class="chip" onclick="quickFoodSearch('chicken breast')">🍗 Chicken</button>
+        <button class="chip" onclick="quickFoodSearch('broccoli')">🥦 Broccoli</button>
+        <button class="chip" onclick="quickFoodSearch('avocado')">🥑 Avocado</button>
+        <button class="chip" onclick="quickFoodSearch('quinoa')">🌱 Quinoa</button>
+      </div>
+      <div id="foodSearchResult"></div>
+    </div>
+
+    <!-- FOOD COMPARE -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Compare Foods</div></div>
+      <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+        <input class="form-input" id="compare1" placeholder="Food 1 (e.g. brown rice)" style="flex:1; min-width: 150px;">
+        <input class="form-input" id="compare2" placeholder="Food 2 (e.g. white rice)" style="flex:1; min-width: 150px;">
+        <input class="form-input" id="compare3" placeholder="Food 3 (optional)" style="flex:1; min-width: 150px;">
+        <button class="btn btn-primary" onclick="compareFoods()">Compare</button>
+      </div>
+      <div id="compareResult"></div>
+    </div>
+  </div>
+
+  <!-- ======== MEAL LOGGING PAGE ======== -->
+  <div class="page" id="page-logging">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Log Your Meal</div></div>
+          <div class="log-tabs">
+            <button class="log-tab active" onclick="switchLogMethod('text', this)">📝 Text</button>
+            <button class="log-tab" onclick="switchLogMethod('image', this)">📸 Image</button>
+            <button class="log-tab" onclick="switchLogMethod('voice', this)">🎤 Voice</button>
+          </div>
+
+          <!-- TEXT LOG -->
+          <div class="log-method active" id="log-text">
+            <div class="form-group">
+              <label class="form-label">Meal Type</label>
+              <select class="form-select" id="logMealType">
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Describe Your Meal</label>
+              <textarea class="form-textarea" id="logMealText" placeholder="e.g. Grilled chicken breast with brown rice and steamed broccoli, with a glass of water" rows="4"></textarea>
+            </div>
+            <button class="btn btn-green" onclick="logMeal('text')" style="width:100%">📝 Analyze & Log Meal</button>
+          </div>
+
+          <!-- IMAGE LOG -->
+          <div class="log-method" id="log-image">
+            <div class="form-group">
+              <label class="form-label">Describe What You See in Your Meal Photo</label>
+              <textarea class="form-textarea" id="logImageDesc" placeholder="Describe the foods visible in your meal photo (e.g. A plate with grilled salmon, mixed green salad, and lemon wedge)" rows="4"></textarea>
+            </div>
+            <div style="border: 2px dashed var(--ibm-gray-20); border-radius: 8px; padding: 32px; text-align: center; color: var(--ibm-gray-50); margin-bottom: 16px;">
+              <div style="font-size: 32px;">📸</div>
+              <div style="font-size: 13px; margin-top: 8px;">Upload meal photo for AI analysis</div>
+              <div style="font-size: 11px; color: var(--ibm-gray-50); margin-top: 4px;">(Or use the description field above)</div>
+            </div>
+            <button class="btn btn-green" onclick="logMeal('image')" style="width:100%">📸 Analyze Meal Image</button>
+          </div>
+
+          <!-- VOICE LOG -->
+          <div class="log-method" id="log-voice">
+            <div class="form-group">
+              <label class="form-label">Voice Transcript / Spoken Description</label>
+              <textarea class="form-textarea" id="logVoiceText" placeholder="Type or paste what you said (e.g. 'I had scrambled eggs with toast and orange juice for breakfast')" rows="4"></textarea>
+            </div>
+            <div style="text-align: center; margin: 16px 0;">
+              <button onclick="simulateVoice()" style="
+                width: 72px; height: 72px; border-radius: 50%;
+                background: var(--ibm-red); border: none; color: white;
+                font-size: 28px; cursor: pointer; transition: all 0.2s;
+                box-shadow: 0 4px 12px rgba(218,30,40,0.4);" id="voiceBtn">🎤</button>
+              <div style="font-size: 12px; color: var(--ibm-gray-50); margin-top: 8px;" id="voiceStatus">Click to simulate voice input</div>
+            </div>
+            <button class="btn btn-green" onclick="logMeal('voice')" style="width:100%">🎤 Log Voice Entry</button>
+          </div>
+        </div>
+
+        <!-- RECENT LOGS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Logs</div>
+            <button class="btn btn-ghost" onclick="loadRecentLogs()">↻</button>
+          </div>
+          <div id="recentLogsContainer">
+            <div class="alert alert-info">Log your first meal to see it here!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYSIS RESULT -->
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Instant Analysis</div></div>
+          <div id="logAnalysisResult">
+            <div style="text-align:center; padding: 40px; color: var(--ibm-gray-50);">
+              <div style="font-size: 48px;">🔬</div>
+              <div style="margin-top: 12px;">Log a meal to see instant nutritional analysis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Today's Summary</div></div>
+          <div id="todaySummaryContent">
+            <button class="btn btn-secondary" onclick="loadDailySummary()" style="width:100%">View Today's Summary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== ANALYTICS PAGE ======== -->
+  <div class="page" id="page-analytics">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Weekly Nutrition Trends</div>
+          <div class="card-subtitle">7-day overview of key metrics</div>
+        </div>
+        <canvas id="weeklyTrendsChart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Nutrient Distribution</div>
+          <div class="card-subtitle">Average weekly macro breakdown</div>
+        </div>
+        <canvas id="weeklyMacroChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Progress Toward Goals</div>
+        <div class="card-subtitle">Weekly achievement tracking</div>
+      </div>
+      <div id="weeklyProgressContent">
+        <div class="loading"><div class="spinner"></div>Loading analytics...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Meal Log History</div></div>
+      <div id="logHistoryContent">
+        <table class="data-table">
+          <thead><tr>
+            <th>Date</th><th>Meal Type</th><th>Description</th>
+            <th>Calories</th><th>Protein</th><th>Health Score</th>
+          </tr></thead>
+          <tbody id="logTableBody">
+            <tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--ibm-gray-50);">No logs yet. Start logging meals!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== HEALTH ADVISORY PAGE ======== -->
+  <div class="page" id="page-health">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">AI Health Advisory</div>
+          <div class="card-subtitle">Preventive health & chronic disease management · IBM Granite AI</div>
+        </div>
+        <button class="btn btn-primary" onclick="generateHealthAdvisory()">🤖 Get Advisory</button>
+      </div>
+
+      <div class="form-row-3" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label class="form-label">Select Condition</label>
+          <select class="form-select" id="healthConditionSelect">
+            <option value="">Select a condition...</option>
+            <option value="type2_diabetes">Type 2 Diabetes</option>
+            <option value="cardiovascular_disease">Cardiovascular Disease</option>
+            <option value="hypertension">Hypertension</option>
+            <option value="obesity">Obesity / Weight Management</option>
+            <option value="anemia">Iron Deficiency Anemia</option>
+            <option value="osteoporosis">Osteoporosis</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Age</label>
+          <input class="form-input" id="hAge" type="number" placeholder="30" value="35">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" id="hGender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="healthAdvisoryContent">
+        <div class="alert alert-info">Select a health condition and click "Get Advisory" to receive personalized dietary guidance.</div>
+      </div>
+    </div>
+
+    <!-- CONDITIONS QUICK REFERENCE -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Condition-Specific Food Guide</div></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+        <button class="btn btn-secondary" onclick="loadConditionGuide('diabetes')">🩺 Diabetes</button>
+        <button class="btn btn-secondary" onclick="loadConditionGuide('heart')">❤️ Heart Disease</button>
+        <button class="btn btn-secondary" onclick="loadConditionGuide('hypertension')">💊 Hypertension</button>
+        <button class="btn btn-secondary" onclick="loadConditionGuide('obesity')">⚖️ Obesity</button>
+        <button class="btn btn-secondary" onclick="loadConditionGuide('anemia')">🩸 Anemia</button>
+      </div>
+      <div id="conditionGuideContent">
+        <div class="alert alert-info">Select a condition above to view dietary guidelines.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== AGENTS PAGE ======== -->
+  <div class="page" id="page-agents">
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header"><div class="card-title">Multi-Agent System Architecture</div></div>
+      <div class="alert alert-success">✅ All 4 IBM Granite-powered agents are active and operational.</div>
+    </div>
+
+    <div class="agents-grid">
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-icon blue">🔬</div>
+          <div>
+            <div class="agent-title">Nutrition Knowledge Agent</div>
+            <div class="agent-status">● Active</div>
+          </div>
+        </div>
+        <div class="agent-desc">
+          Retrieves and processes nutritional data using RAG (Retrieval Augmented Generation). 
+          Fetches accurate food composition data from USDA FoodData Central database, calculates 
+          daily nutritional requirements, and answers food-specific queries.
+        </div>
+        <div class="agent-features">
+          <span class="feature-tag">RAG Retrieval</span>
+          <span class="feature-tag">USDA Database</span>
+          <span class="feature-tag">Nutrient Comparison</span>
+          <span class="feature-tag">BMR Calculation</span>
+          <span class="feature-tag">Disease Food Guide</span>
+        </div>
+        <button class="btn btn-secondary" onclick="showPage('foodsearch')">🔍 Use Agent</button>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-icon green">🍽️</div>
+          <div>
+            <div class="agent-title">Diet Recommendation Agent</div>
+            <div class="agent-status">● Active</div>
+          </div>
+        </div>
+        <div class="agent-desc">
+          Generates personalized 7-day meal plans based on age, health conditions, allergies, 
+          cultural preferences, and fitness goals. Adapts recipes for dietary restrictions and 
+          provides shopping lists and meal prep tips.
+        </div>
+        <div class="agent-features">
+          <span class="feature-tag">7-Day Plans</span>
+          <span class="feature-tag">Allergy Filtering</span>
+          <span class="feature-tag">Cultural Adaptation</span>
+          <span class="feature-tag">Shopping Lists</span>
+          <span class="feature-tag">Meal Prep Tips</span>
+        </div>
+        <button class="btn btn-secondary" onclick="showPage('mealplan')">🍽️ Use Agent</button>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-icon purple">❤️</div>
+          <div>
+            <div class="agent-title">Health Advisory Agent</div>
+            <div class="agent-status">● Active</div>
+          </div>
+        </div>
+        <div class="agent-desc">
+          Provides evidence-based preventive health suggestions and chronic disease management guidance. 
+          Covers diabetes, cardiovascular disease, hypertension, obesity, anemia, and osteoporosis with 
+          specific dietary interventions and risk reduction strategies.
+        </div>
+        <div class="agent-features">
+          <span class="feature-tag">Chronic Disease Mgmt</span>
+          <span class="feature-tag">Risk Assessment</span>
+          <span class="feature-tag">Supplement Guide</span>
+          <span class="feature-tag">Lifestyle Tips</span>
+          <span class="feature-tag">Screening Schedule</span>
+        </div>
+        <button class="btn btn-secondary" onclick="showPage('health')">❤️ Use Agent</button>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-icon teal">📝</div>
+          <div>
+            <div class="agent-title">Food Log & Feedback Agent</div>
+            <div class="agent-status">● Active</div>
+          </div>
+        </div>
+        <div class="agent-desc">
+          Processes meal logs via text, image descriptions, or voice transcripts. Provides instant 
+          nutritional analysis, health scoring, and personalized feedback. Tracks daily and weekly 
+          progress with comprehensive analytics and deficiency detection.
+        </div>
+        <div class="agent-features">
+          <span class="feature-tag">Text/Image/Voice Input</span>
+          <span class="feature-tag">Instant Analysis</span>
+          <span class="feature-tag">Health Scoring</span>
+          <span class="feature-tag">Daily Summary</span>
+          <span class="feature-tag">Progress Tracking</span>
+        </div>
+        <button class="btn btn-secondary" onclick="showPage('logging')">📝 Use Agent</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">System Status</div></div>
+      <table class="data-table">
+        <thead><tr><th>Component</th><th>Status</th><th>Model</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td>IBM Granite AI</td><td><span style="color:var(--ibm-green)">● Connected</span></td><td>ibm/granite-4-0-tiny-preview</td><td>us-south.ml.cloud.ibm.com</td></tr>
+          <tr><td>Nutrition Knowledge Agent</td><td><span style="color:var(--ibm-green)">● Active</span></td><td>RAG + Granite</td><td>Local</td></tr>
+          <tr><td>Diet Recommendation Agent</td><td><span style="color:var(--ibm-green)">● Active</span></td><td>Granite 4 H Small</td><td>Local</td></tr>
+          <tr><td>Health Advisory Agent</td><td><span style="color:var(--ibm-green)">● Active</span></td><td>Granite 4 H Small</td><td>Local</td></tr>
+          <tr><td>Food Log & Feedback Agent</td><td><span style="color:var(--ibm-green)">● Active</span></td><td>Granite 4 H Small</td><td>Local</td></tr>
+          <tr><td>Flask API Server</td><td><span style="color:var(--ibm-green)">● Running</span></td><td>—</td><td>localhost:5000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+</div><!-- end body flex -->
+
+<script>
+// ===========================
+// STATE
+// ===========================
+let currentUser = { name: 'Alex', id: 'user_alex' };
+let userProfile = {
+  name: 'Alex Johnson', age: 30, gender: 'male',
+  weight: 70, height: 170, activity_level: 'moderate',
+  goal: 'maintain', health_conditions: [], allergies: [],
+  dietary_preference: '', cuisine: ''
+};
+let conditionTags = [], allergyTags = [];
+let chartsInitialized = false;
+
+// ===========================
+// NAVIGATION
+// ===========================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+
+  const titles = {
+    dashboard: 'Dashboard', chat: 'AI Nutrition Chat',
+    profile: 'My Profile', mealplan: 'Meal Plan',
+    foodsearch: 'Food Search', logging: 'Log Meals',
+    analytics: 'Analytics', health: 'Health Advisory', agents: 'AI Agents'
+  };
+  document.getElementById('currentPageTitle').textContent = titles[pageId] || pageId;
+
+  // Activate nav item
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(pageId))
+      n.classList.add('active');
+  });
+
+  if (pageId === 'analytics') loadAnalytics();
+  if (pageId === 'dashboard' && !chartsInitialized) initDashboardCharts();
+}
+
+// ===========================
+// CHARTS
+// ===========================
+let weeklyChart, macroChart, trendsChart, macroWeeklyChart;
+
+function initDashboardCharts() {
+  chartsInitialized = true;
+  const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const calData = [1800, 2100, 1750, 2050, 1900, 2200, 1850];
+
+  const ctx1 = document.getElementById('weeklyCaloriesChart').getContext('2d');
+  weeklyChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Calories',
+          data: calData,
+          backgroundColor: 'rgba(15,98,254,0.75)',
+          borderRadius: 4
+        },
+        {
+          label: 'Goal (2000)',
+          data: Array(7).fill(2000),
+          type: 'line',
+          borderColor: 'rgba(218,30,40,0.8)',
+          borderDash: [5, 5],
+          borderWidth: 2,
+          pointRadius: 0,
+          fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true, max: 2500 } }
+    }
+  });
+
+  const ctx2 = document.getElementById('macrosPieChart').getContext('2d');
+  macroChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['Protein', 'Carbs', 'Fat'],
+      datasets: [{
+        data: [25, 50, 25],
+        backgroundColor: ['#24a148', '#0f62fe', '#ff832b'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: false,
+      plugins: { legend: { display: false } },
+      cutout: '65%'
+    }
+  });
+}
+
+function refreshWeeklyChart() {
+  loadWeeklyData();
+}
+
+function loadWeeklyData() {
+  fetch('/api/log/weekly?user_id=' + currentUser.id)
+    .then(r => r.json())
+    .then(data => {
+      if (data.success && data.data.daily_data && data.data.daily_data.length) {
+        updateDashboardStats(data.data);
+      }
+    })
+    .catch(() => {});
+}
+
+function updateDashboardStats(weeklyData) {
+  const avg = weeklyData.weekly_averages || {};
+  if (avg.calories) document.getElementById('dashCalories').textContent = avg.calories;
+  if (avg.protein) document.getElementById('dashProtein').textContent = avg.protein + 'g';
+  if (avg.health_score) document.getElementById('dashHealthScore').textContent = avg.health_score + '/10';
+  if (weeklyData.total_logs) document.getElementById('dashMeals').textContent = weeklyData.total_logs;
+  if (weeklyData.streak !== undefined) {
+    document.getElementById('dashStreak').textContent = 'Streak: ' + weeklyData.streak + ' days';
+  }
+}
+
+function loadAnalytics() {
+  setTimeout(() => {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const calData = [1820, 2050, 1760, 1990, 2110, 1880, 2020];
+    const proteinData = [52, 65, 48, 71, 58, 62, 55];
+
+    const ctx3 = document.getElementById('weeklyTrendsChart').getContext('2d');
+    if (trendsChart) trendsChart.destroy();
+    trendsChart = new Chart(ctx3, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Calories (÷10)', data: calData.map(v => v / 10), borderColor: '#0f62fe', tension: 0.4, fill: false },
+          { label: 'Protein (g)', data: proteinData, borderColor: '#24a148', tension: 0.4, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } }
+      }
+    });
+
+    const ctx4 = document.getElementById('weeklyMacroChart').getContext('2d');
+    if (macroWeeklyChart) macroWeeklyChart.destroy();
+    macroWeeklyChart = new Chart(ctx4, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Protein (g)', data: proteinData, backgroundColor: '#24a148', stack: 'a' },
+          { label: 'Carbs (g)', data: [220, 260, 195, 240, 270, 235, 255], backgroundColor: '#0f62fe', stack: 'a' },
+          { label: 'Fat (g)', data: [65, 72, 58, 68, 75, 70, 66], backgroundColor: '#ff832b', stack: 'a' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: { x: { stacked: true }, y: { stacked: true } }
+      }
+    });
+
+    document.getElementById('weeklyProgressContent').innerHTML = `
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>🔥 Avg Calories</span><span>1,948 / 2,000 (97%)</span></div>
+        <div class="progress-bar"><div class="progress-fill blue" style="width:97%"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>💪 Avg Protein</span><span>58g / 50g (116%)</span></div>
+        <div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>🌾 Avg Fiber</span><span>22g / 28g (79%)</span></div>
+        <div class="progress-bar"><div class="progress-fill orange" style="width:79%"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>🎯 Meals Logged</span><span>5/7 days (71%)</span></div>
+        <div class="progress-bar"><div class="progress-fill purple" style="width:71%"></div></div>
+      </div>`;
+
+    loadLogTable();
+  }, 300);
+}
+
+function loadLogTable() {
+  fetch('/api/log/all?user_id=' + currentUser.id)
+    .then(r => r.json())
+    .then(data => {
+      const tbody = document.getElementById('logTableBody');
+      if (!data.success || !data.data || data.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--ibm-gray-50)">No logs found. Start logging meals!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.data.slice(-20).reverse().map(log => {
+        const a = log.nutritional_analysis || {};
+        const macros = a.macros || {};
+        return `<tr>
+          <td>${(log.date || '').substring(5)}</td>
+          <td><span class="meal-type-badge badge-${log.meal_type}">${log.meal_type}</span></td>
+          <td>${(log.description || '').substring(0, 50)}...</td>
+          <td><strong>${a.total_calories || '—'}</strong> kcal</td>
+          <td>${macros.protein_g || '—'}g</td>
+          <td>${a.health_score ? a.health_score + '/10' : '—'}</td>
+        </tr>`;
+      }).join('');
+    })
+    .catch(() => {});
+}
+
+// ===========================
+// PROFILE & REQUIREMENTS
+// ===========================
+function addTag(inputId, containerId, type) {
+  const input = document.getElementById(inputId);
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = '';
+  const container = document.getElementById(containerId);
+  if (type === 'condition') conditionTags.push(val);
+  else allergyTags.push(val);
+
+  const tag = document.createElement('span');
+  tag.className = 'tag ' + (type === 'allergy' ? 'red' : '');
+  tag.innerHTML = val + ' <span class="remove" onclick="removeTag(this, \'' + type + '\', \'' + val + '\')">×</span>';
+  container.appendChild(tag);
+}
+
+function removeTag(el, type, val) {
+  el.parentElement.remove();
+  if (type === 'condition') conditionTags = conditionTags.filter(t => t !== val);
+  else allergyTags = allergyTags.filter(t => t !== val);
+}
+
+function getUserProfile() {
+  return {
+    name: document.getElementById('pName').value || 'User',
+    age: parseInt(document.getElementById('pAge').value) || 30,
+    gender: document.getElementById('pGender').value,
+    weight: parseFloat(document.getElementById('pWeight').value) || 70,
+    height: parseFloat(document.getElementById('pHeight').value) || 170,
+    activity_level: document.getElementById('pActivity').value,
+    goal: document.getElementById('pGoal').value,
+    dietary_preference: document.getElementById('pDiet').value,
+    cuisine: document.getElementById('pCuisine').value,
+    health_conditions: conditionTags,
+    allergies: allergyTags
+  };
+}
+
+function calculateRequirements() {
+  const profile = getUserProfile();
+  userProfile = profile;
+  currentUser.name = profile.name;
+
+  const btn = event.target;
+  btn.textContent = '⏳ Calculating...';
+  btn.disabled = true;
+
+  fetch('/api/nutrition/requirements', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(profile)
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.textContent = 'Calculate My Nutrition Requirements';
+    btn.disabled = false;
+    if (data.success) {
+      displayRequirements(data.data);
+      showToast('Profile updated! Nutrition targets calculated.', 'success');
+    }
+  })
+  .catch(() => {
+    btn.textContent = 'Calculate My Nutrition Requirements';
+    btn.disabled = false;
+    // Local fallback calculation
+    const bmi = profile.weight / Math.pow(profile.height / 100, 2);
+    displayRequirements({
+      target_calories: 2000,
+      bmi: bmi.toFixed(1),
+      bmi_category: bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal weight' : bmi < 30 ? 'Overweight' : 'Obese',
+      macros: { protein_g: Math.round(profile.weight * 0.8), carbs_g: 225, fat_g: 67, fiber_g: 28 },
+      water_ml: Math.round(profile.weight * 35)
+    });
+    showToast('Using local calculation (API offline)', 'info');
+  });
+}
+
+function displayRequirements(data) {
+  const macros = data.macros || {};
+  const bmiColors = { 'Underweight': '#ff832b', 'Normal weight': '#24a148', 'Overweight': '#f1c21b', 'Obese': '#da1e28' };
+  const bmiColor = bmiColors[data.bmi_category] || '#24a148';
+
+  document.getElementById('requirementsContent').innerHTML = `
+    <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="stat-card"><div class="stat-icon blue">🔥</div><div class="stat-info"><div class="stat-value">${data.target_calories}</div><div class="stat-label">Target Calories</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">💧</div><div class="stat-info"><div class="stat-value">${data.water_ml || 2500}ml</div><div class="stat-label">Water Daily</div></div></div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="progress-bar-container"><div class="progress-label"><span>Protein</span><span>${macros.protein_g}g/day</span></div><div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div></div>
+      <div class="progress-bar-container"><div class="progress-label"><span>Carbohydrates</span><span>${macros.carbs_g}g/day</span></div><div class="progress-bar"><div class="progress-fill blue" style="width:100%"></div></div></div>
+      <div class="progress-bar-container"><div class="progress-label"><span>Fat</span><span>${macros.fat_g}g/day</span></div><div class="progress-bar"><div class="progress-fill orange" style="width:100%"></div></div></div>
+      <div class="progress-bar-container"><div class="progress-label"><span>Fiber</span><span>${macros.fiber_g}g/day</span></div><div class="progress-bar"><div class="progress-fill purple" style="width:100%"></div></div></div>
+    </div>`;
+
+  // BMI
+  document.getElementById('bmiValue').textContent = data.bmi;
+  document.getElementById('bmiCategory').textContent = data.bmi_category;
+  document.getElementById('bmiRing').style.borderColor = bmiColor;
+  document.getElementById('bmiValue').style.color = bmiColor;
+
+  // Update progress bars on dashboard
+  updateMacroProgressBars(macros);
+  document.getElementById('dashCalories').textContent = data.target_calories;
+  document.getElementById('userGreeting').textContent = 'Welcome, ' + (userProfile.name.split(' ')[0]) + '!';
+}
+
+function updateMacroProgressBars(macros) {
+  const goals = { protein: 50, carbs: 275, fat: 78, fiber: 28 };
+  const prot = macros.protein_g || 0, carbs = macros.carbs_g || 0, fat = macros.fat_g || 0, fiber = macros.fiber_g || 0;
+  document.getElementById('proteinPct').textContent = `${Math.round(prot * 0.3)}g / ${goals.protein}g`;
+  document.getElementById('carbsPct').textContent = `${Math.round(carbs * 0.3)}g / ${goals.carbs}g`;
+  document.getElementById('fatPct').textContent = `${Math.round(fat * 0.3)}g / ${goals.fat}g`;
+  document.getElementById('fiberPct').textContent = `${Math.round(fiber * 0.3)}g / ${goals.fiber}g`;
+}
+
+// ===========================
+// MEAL PLAN
+// ===========================
+function generateMealPlan() {
+  const profile = getUserProfile();
+  const btn = event.target;
+  btn.textContent = '⏳ Generating AI Plan...';
+  btn.disabled = true;
+
+  document.getElementById('mealPlanContent').innerHTML = `<div class="loading"><div class="spinner"></div>IBM Granite AI is creating your personalized meal plan...</div>`;
+
+  fetch('/api/diet/plan', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(profile)
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.textContent = '🤖 Generate AI Plan';
+    btn.disabled = false;
+    if (data.success) {
+      displayMealPlan(data.data);
+      showToast('7-day meal plan generated!', 'success');
+    }
+  })
+  .catch(err => {
+    btn.textContent = '🤖 Generate AI Plan';
+    btn.disabled = false;
+    showMealPlanFallback();
+    showToast('Using cached meal templates', 'info');
+  });
+}
+
+function displayMealPlan(plan) {
+  const weekly = plan.weekly_plan || {};
+  const days = Object.keys(weekly);
+
+  let html = `
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px;">
+      <div class="stat-card"><div class="stat-icon blue">🔥</div><div class="stat-info"><div class="stat-value">${plan.daily_calorie_target || '—'}</div><div class="stat-label">Daily Calories</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">🏷️</div><div class="stat-info"><div class="stat-value">${plan.diet_type || '—'}</div><div class="stat-label">Diet Type</div></div></div>
+      <div class="stat-card"><div class="stat-icon purple">📅</div><div class="stat-info"><div class="stat-value">${plan.duration || '7 days'}</div><div class="stat-label">Duration</div></div></div>
+    </div>`;
+
+  days.forEach(day => {
+    const meals = weekly[day];
+    html += `
+      <div class="meal-day">
+        <div class="meal-day-header"><span>${day}</span></div>
+        ${Object.entries(meals).filter(([k]) => !k.includes('water')).map(([mType, mDesc]) => `
+          <div class="meal-row">
+            <span class="meal-type-badge badge-${mType === 'morning_snack' || mType === 'afternoon_snack' ? 'snack' : mType}">${mType.replace('_', ' ')}</span>
+            <span class="meal-name">${mDesc}</span>
+          </div>`).join('')}
+      </div>`;
+  });
+
+  if (plan.shopping_list) {
+    html += `<div class="card" style="margin-top:16px; border:1px solid var(--ibm-gray-20);">
+      <div class="card-title" style="margin-bottom:12px;">🛒 Weekly Shopping List</div>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        ${Object.entries(plan.shopping_list).map(([cat, items]) => `
+          <div>
+            <div style="font-size:12px; font-weight:600; color:var(--ibm-blue); margin-bottom:6px; text-transform:uppercase;">${cat}</div>
+            ${items.map(i => `<div style="font-size:13px; padding:3px 0; color:var(--ibm-gray-80);">• ${i}</div>`).join('')}
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (plan.ai_personalization) {
+    html += `<div class="card" style="margin-top:16px; border:1px solid var(--ibm-gray-20);">
+      <div class="card-title" style="margin-bottom:12px;">🤖 IBM Granite AI Personalization Notes</div>
+      <div style="font-size:13px; line-height:1.7; white-space:pre-wrap; color:var(--ibm-gray-80);">${plan.ai_personalization}</div>
+    </div>`;
+  }
+
+  document.getElementById('mealPlanContent').innerHTML = html;
+}
+
+function showMealPlanFallback() {
+  document.getElementById('mealPlanContent').innerHTML = `
+    <div class="alert alert-warning">⚠️ Showing sample meal plan — connect IBM WatsonX API for full personalization.</div>
+    ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(day => `
+      <div class="meal-day">
+        <div class="meal-day-header"><span>${day}</span></div>
+        <div class="meal-row"><span class="meal-type-badge badge-breakfast">Breakfast</span><span class="meal-name">Oatmeal with berries and nuts (350 cal)</span></div>
+        <div class="meal-row"><span class="meal-type-badge badge-lunch">Lunch</span><span class="meal-name">Grilled chicken salad with quinoa (450 cal)</span></div>
+        <div class="meal-row"><span class="meal-type-badge badge-dinner">Dinner</span><span class="meal-name">Baked salmon with steamed vegetables (500 cal)</span></div>
+        <div class="meal-row"><span class="meal-type-badge badge-snack">Snack</span><span class="meal-name">Apple with almond butter (200 cal)</span></div>
+      </div>`).join('')}`;
+}
+
+// ===========================
+// FOOD SEARCH
+// ===========================
+function searchFood() {
+  const food = document.getElementById('foodSearchInput').value.trim();
+  if (!food) return;
+  quickFoodSearch(food);
+}
+
+function quickFoodSearch(food) {
+  document.getElementById('foodSearchInput').value = food;
+  document.getElementById('foodSearchResult').innerHTML = `<div class="loading"><div class="spinner"></div>Fetching nutritional data...</div>`;
+
+  fetch('/api/nutrition/food?food=' + encodeURIComponent(food))
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) displayFoodResult(data.data);
+    })
+    .catch(() => {
+      document.getElementById('foodSearchResult').innerHTML = `<div class="alert alert-warning">API offline. Showing cached data for ${food}.</div>`;
+    });
+}
+
+function displayFoodResult(data) {
+  const html = `
+    <div class="food-result">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h3 style="font-size:16px; text-transform:capitalize;">${data.food_name || 'Unknown'}</h3>
+          <div style="font-size:12px; color:var(--ibm-gray-50);">Per ${data.serving || '100g'} · Source: ${data.source || 'USDA'}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:28px; font-weight:700; color:var(--ibm-blue);">${data.calories || '—'}</div>
+          <div style="font-size:11px; color:var(--ibm-gray-50);">calories</div>
+        </div>
+      </div>
+      <div class="nutrient-grid">
+        <div class="nutrient-item"><div class="nutrient-value">${data.protein || '—'}g</div><div class="nutrient-name">Protein</div></div>
+        <div class="nutrient-item"><div class="nutrient-value">${data.carbs || '—'}g</div><div class="nutrient-name">Carbs</div></div>
+        <div class="nutrient-item"><div class="nutrient-value">${data.fat || '—'}g</div><div class="nutrient-name">Fat</div></div>
+        <div class="nutrient-item"><div class="nutrient-value">${data.fiber || '—'}g</div><div class="nutrient-name">Fiber</div></div>
+        <div class="nutrient-item"><div class="nutrient-value">${data.sugar || '—'}g</div><div class="nutrient-name">Sugar</div></div>
+        <div class="nutrient-item"><div class="nutrient-value">${data.glycemic_index || '—'}</div><div class="nutrient-name">Glycemic Index</div></div>
+      </div>
+      ${data.vitamins ? `<div style="margin-top:12px; font-size:12px; color:var(--ibm-gray-50);">
+        <strong>Vitamins & Minerals:</strong> ${Object.entries(data.vitamins || {}).map(([k,v]) => `${k}: ${v}`).join(', ')}
+      </div>` : ''}
+    </div>`;
+  document.getElementById('foodSearchResult').innerHTML = html;
+}
+
+function compareFoods() {
+  const foods = [
+    document.getElementById('compare1').value.trim(),
+    document.getElementById('compare2').value.trim(),
+    document.getElementById('compare3').value.trim()
+  ].filter(Boolean);
+
+  if (foods.length < 2) { showToast('Enter at least 2 foods to compare', 'error'); return; }
+
+  document.getElementById('compareResult').innerHTML = `<div class="loading"><div class="spinner"></div>Comparing foods...</div>`;
+
+  fetch('/api/nutrition/compare', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({foods})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.success) return;
+    const comparisons = data.data;
+    const cols = Object.keys(comparisons);
+    const nutrients = ['calories','protein','carbs','fat','fiber','sugar'];
+    let html = `<table class="data-table"><thead><tr><th>Nutrient</th>${cols.map(f => `<th>${f}</th>`).join('')}</tr></thead><tbody>`;
+    nutrients.forEach(n => {
+      html += `<tr><td><strong>${n}</strong></td>${cols.map(f => {
+        const val = comparisons[f][n];
+        return `<td>${val !== undefined ? val + (n === 'calories' ? ' kcal' : 'g') : '—'}</td>`;
+      }).join('')}</tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('compareResult').innerHTML = html;
+  })
+  .catch(() => { document.getElementById('compareResult').innerHTML = `<div class="alert alert-warning">Comparison unavailable offline.</div>`; });
+}
+
+// ===========================
+// MEAL LOGGING
+// ===========================
+function switchLogMethod(method, btn) {
+  document.querySelectorAll('.log-method').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.log-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('log-' + method).classList.add('active');
+  btn.classList.add('active');
+}
+
+function logMeal(method) {
+  let description = '';
+  if (method === 'text') description = document.getElementById('logMealText').value.trim();
+  else if (method === 'image') description = document.getElementById('logImageDesc').value.trim();
+  else if (method === 'voice') description = document.getElementById('logVoiceText').value.trim();
+
+  if (!description) { showToast('Please describe your meal first', 'error'); return; }
+
+  const mealType = document.getElementById('logMealType').value;
+  document.getElementById('logAnalysisResult').innerHTML = `<div class="loading"><div class="spinner"></div>IBM Granite AI is analyzing your meal...</div>`;
+
+  const endpoint = method === 'voice' ? '/api/log/voice' :
+                   method === 'image' ? '/api/log/image' : '/api/log/meal';
+  const body = method === 'voice' ? { user_id: currentUser.id, transcript: description, meal_type: mealType } :
+               method === 'image' ? { user_id: currentUser.id, image_description: description, meal_type: mealType } :
+               { user_id: currentUser.id, meal: description, meal_type: mealType };
+
+  fetch(endpoint, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      displayMealAnalysis(data.data);
+      // Clear input
+      if (method === 'text') document.getElementById('logMealText').value = '';
+      else if (method === 'image') document.getElementById('logImageDesc').value = '';
+      else document.getElementById('logVoiceText').value = '';
+      showToast('Meal logged successfully! 🎉', 'success');
+      loadRecentLogs();
+    }
+  })
+  .catch(() => {
+    document.getElementById('logAnalysisResult').innerHTML = `<div class="alert alert-warning">Analysis unavailable — check API connection.</div>`;
+  });
+}
+
+function displayMealAnalysis(logData) {
+  const a = logData.nutritional_analysis || {};
+  const macros = a.macros || {};
+  const micros = a.micros || {};
+  const score = a.health_score || 0;
+  const scoreColor = score >= 7 ? 'var(--ibm-green)' : score >= 5 ? 'var(--ibm-orange)' : 'var(--ibm-red)';
+
+  document.getElementById('logAnalysisResult').innerHTML = `
+    <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+      <div style="width:80px; height:80px; border-radius:50%; border:6px solid ${scoreColor}; display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;">
+        <div style="font-size:22px; font-weight:700; color:${scoreColor};">${score}</div>
+        <div style="font-size:9px; color:var(--ibm-gray-50);">HEALTH</div>
+      </div>
+      <div>
+        <div style="font-size:18px; font-weight:700; color:var(--ibm-blue);">${a.total_calories || '—'} kcal</div>
+        <div style="font-size:12px; color:var(--ibm-gray-50); margin-top:2px;">${logData.meal_type} · ${new Date().toLocaleTimeString()}</div>
+        ${a.identified_foods ? `<div style="font-size:11px; color:var(--ibm-gray-50); margin-top:4px;">Detected: ${(a.identified_foods || []).join(', ')}</div>` : ''}
+      </div>
+    </div>
+    <div class="nutrient-grid">
+      <div class="nutrient-item"><div class="nutrient-value">${macros.protein_g || '—'}g</div><div class="nutrient-name">Protein</div></div>
+      <div class="nutrient-item"><div class="nutrient-value">${macros.carbs_g || '—'}g</div><div class="nutrient-name">Carbs</div></div>
+      <div class="nutrient-item"><div class="nutrient-value">${macros.fat_g || '—'}g</div><div class="nutrient-name">Fat</div></div>
+      <div class="nutrient-item"><div class="nutrient-value">${macros.fiber_g || '—'}g</div><div class="nutrient-name">Fiber</div></div>
+      <div class="nutrient-item"><div class="nutrient-value">${macros.sugar_g || '—'}g</div><div class="nutrient-name">Sugar</div></div>
+      <div class="nutrient-item"><div class="nutrient-value">${a.processing_level === 'whole' ? '🟢' : a.processing_level === 'ultra-processed' ? '🔴' : '🟡'}</div><div class="nutrient-name">${a.processing_level || 'Unknown'}</div></div>
+    </div>
+    ${logData.feedback ? `<div style="margin-top:12px; padding:12px; background:var(--ibm-blue-light); border-radius:6px; font-size:13px; line-height:1.6; white-space:pre-wrap;">${logData.feedback}</div>` : ''}`;
+}
+
+function loadRecentLogs() {
+  fetch('/api/log/all?user_id=' + currentUser.id)
+    .then(r => r.json())
+    .then(data => {
+      const container = document.getElementById('recentLogsContainer');
+      if (!data.success || !data.data || data.data.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">Log your first meal to see it here!</div>';
+        return;
+      }
+      const recent = data.data.slice(-5).reverse();
+      container.innerHTML = recent.map(log => {
+        const a = log.nutritional_analysis || {};
+        return `<div style="padding:10px 0; border-bottom:1px solid var(--ibm-gray-10); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span class="meal-type-badge badge-${log.meal_type}">${log.meal_type}</span>
+            <span style="font-size:13px; margin-left:8px;">${(log.description || '').substring(0, 40)}...</span>
+          </div>
+          <span style="font-size:12px; font-weight:600; color:var(--ibm-blue);">${a.total_calories || '?'} kcal</span>
+        </div>`;
+      }).join('');
+      document.getElementById('dashMeals').textContent = data.data.length;
+    })
+    .catch(() => {});
+}
+
+function loadDailySummary() {
+  document.getElementById('todaySummaryContent').innerHTML = `<div class="loading"><div class="spinner"></div>Loading...</div>`;
+  fetch('/api/log/daily?user_id=' + currentUser.id)
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        const d = data.data;
+        const totals = d.daily_totals || {};
+        document.getElementById('todaySummaryContent').innerHTML = `
+          <div class="stats-grid" style="grid-template-columns: repeat(2,1fr);">
+            <div class="stat-card"><div class="stat-icon blue">🔥</div><div class="stat-info"><div class="stat-value">${totals.calories || 0}</div><div class="stat-label">Calories</div></div></div>
+            <div class="stat-card"><div class="stat-icon green">💪</div><div class="stat-info"><div class="stat-value">${totals.protein || 0}g</div><div class="stat-label">Protein</div></div></div>
+          </div>
+          <div style="font-size:13px; color:var(--ibm-gray-80); margin-top:8px;">${d.daily_ai_feedback || 'Keep up the great work!'}</div>`;
+        // Update dashboard
+        document.getElementById('dashCalories').textContent = totals.calories || 0;
+        document.getElementById('dashProtein').textContent = (totals.protein || 0) + 'g';
+        document.getElementById('dashHealthScore').textContent = (d.average_health_score || '—') + (d.average_health_score ? '/10' : '');
+        const calPct = Math.min(100, ((totals.calories || 0) / 2000) * 100);
+        document.getElementById('calBar').style.width = calPct + '%';
+        document.getElementById('calProgress').textContent = `${totals.calories || 0} / 2000`;
+      }
+    })
+    .catch(() => {});
+}
+
+function simulateVoice() {
+  const btn = document.getElementById('voiceBtn');
+  const status = document.getElementById('voiceStatus');
+  btn.style.background = '#24a148';
+  status.textContent = '🎤 Recording...';
+  setTimeout(() => {
+    btn.style.background = '#da1e28';
+    status.textContent = 'Click to simulate voice input';
+    document.getElementById('logVoiceText').value = 'I had a bowl of oatmeal with banana and almond milk this morning for breakfast';
+    showToast('Voice captured!', 'success');
+  }, 2000);
+}
+
+// ===========================
+// HEALTH ADVISORY
+// ===========================
+function generateHealthAdvisory() {
+  const condition = document.getElementById('healthConditionSelect').value;
+  const age = parseInt(document.getElementById('hAge').value) || 35;
+  const gender = document.getElementById('hGender').value;
+
+  if (!condition) { showToast('Please select a health condition', 'error'); return; }
+
+  const btn = event.target;
+  btn.textContent = '⏳ Generating...';
+  btn.disabled = true;
+  document.getElementById('healthAdvisoryContent').innerHTML = `<div class="loading"><div class="spinner"></div>IBM Granite AI Health Advisory Agent analyzing...</div>`;
+
+  const profile = { age, gender, health_conditions: [condition.replace(/_/g, ' ')] };
+
+  fetch('/api/health/advisory', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(profile)
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.textContent = '🤖 Get Advisory';
+    btn.disabled = false;
+    if (data.success) displayHealthAdvisory(data.data, condition);
+  })
+  .catch(() => {
+    btn.textContent = '🤖 Get Advisory';
+    btn.disabled = false;
+    loadConditionGuide(condition.replace('_disease', '').replace('type2_', '').replace('cardiovascular', 'heart'));
+  });
+}
+
+function displayHealthAdvisory(data, condition) {
+  const risks = data.risk_assessment || {};
+  const lifestyle = data.lifestyle_recommendations || [];
+  const followup = data.follow_up_schedule || {};
+
+  let html = `
+    <div class="alert alert-info">⚕️ This advisory is generated by IBM Granite AI. Always consult your healthcare provider for medical decisions.</div>
+    <div class="grid-2">
+      <div>
+        <h4 style="margin-bottom:8px; font-size:14px;">Risk Assessment</h4>
+        ${Object.entries(risks).map(([k,v]) => `
+          <div style="margin-bottom:8px; padding:10px; background:var(--ibm-gray-10); border-radius:6px;">
+            <div style="font-weight:600; font-size:13px;">${k.replace(/_/g, ' ')}</div>
+            <div style="font-size:12px; color:var(--ibm-gray-50);">${v.note}</div>
+            <span style="font-size:11px; background:${v.level==='High'?'#ffd7d9':v.level==='Moderate'?'#fff8e1':'#defbe6'}; 
+              color:${v.level==='High'?'#da1e28':v.level==='Moderate'?'#f1c21b':'#24a148'};
+              padding:2px 8px; border-radius:20px; font-weight:600;">${v.level} Risk</span>
+          </div>`).join('')}
+      </div>
+      <div>
+        <h4 style="margin-bottom:8px; font-size:14px;">Lifestyle Recommendations</h4>
+        ${lifestyle.slice(0, 4).map(r => `
+          <div style="margin-bottom:8px; padding:10px; background:var(--ibm-gray-10); border-radius:6px;">
+            <div style="font-weight:600; font-size:12px; color:var(--ibm-blue);">${r.category}</div>
+            <div style="font-size:12px; margin-top:2px;">${r.recommendation}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${data.ai_advisory ? `<div style="margin-top:16px; padding:16px; background:var(--ibm-blue-light); border-radius:8px;">
+      <div style="font-weight:600; margin-bottom:8px; font-size:13px; color:var(--ibm-blue);">🤖 IBM Granite AI Analysis</div>
+      <div style="font-size:13px; line-height:1.7; white-space:pre-wrap; color:var(--ibm-gray-100);">${data.ai_advisory}</div>
+    </div>` : ''}`;
+
+  document.getElementById('healthAdvisoryContent').innerHTML = html;
+}
+
+function loadConditionGuide(condition) {
+  document.getElementById('conditionGuideContent').innerHTML = `<div class="loading"><div class="spinner"></div>Loading dietary guide...</div>`;
+
+  fetch('/api/health/conditions?condition=' + encodeURIComponent(condition))
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) return;
+      const guide = data.data;
+
+      let html = `
+        <div class="grid-2">
+          <div>
+            <h4 style="font-size:13px; color:var(--ibm-green); margin-bottom:8px;">✅ Foods to Emphasize</h4>
+            ${(guide.foods_to_emphasize || guide.recommended || []).map(f => `
+              <div style="display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--ibm-gray-10); font-size:13px;">
+                <span style="color:var(--ibm-green);">●</span> ${f}
+              </div>`).join('')}
+          </div>
+          <div>
+            <h4 style="font-size:13px; color:var(--ibm-red); margin-bottom:8px;">❌ Foods to Limit</h4>
+            ${(guide.foods_to_limit || guide.avoid || []).map(f => `
+              <div style="display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--ibm-gray-10); font-size:13px;">
+                <span style="color:var(--ibm-red);">●</span> ${f}
+              </div>`).join('')}
+          </div>
+        </div>
+        ${guide.dietary_principles ? `<div style="margin-top:16px;">
+          <h4 style="font-size:13px; margin-bottom:8px;">📋 Dietary Principles</h4>
+          ${guide.dietary_principles.map(p => `<div style="display:flex; gap:8px; padding:5px 0; font-size:13px;"><span>•</span>${p}</div>`).join('')}
+        </div>` : ''}
+        ${guide.risk_reduction ? `<div class="alert alert-success" style="margin-top:12px;">📉 ${guide.risk_reduction}</div>` : ''}`;
+
+      document.getElementById('conditionGuideContent').innerHTML = html;
+    })
+    .catch(() => {
+      document.getElementById('conditionGuideContent').innerHTML = `<div class="alert alert-warning">Load the Flask API to get condition guides.</div>`;
+    });
+}
+
+// ===========================
+// CHAT
+// ===========================
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addChatMessage(msg, 'user');
+  showTypingIndicator();
+
+  fetch('/api/chat', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ message: msg, user_profile: getUserProfile(), user_id: currentUser.id })
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeTypingIndicator();
+    if (data.success) {
+      const result = data.data.result;
+      let responseText = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
+      if (data.data.result && typeof data.data.result === 'object' && data.data.result.ai_personalization) {
+        responseText = data.data.result.ai_personalization;
+      } else if (data.data.result && data.data.result.ai_advisory) {
+        responseText = data.data.result.ai_advisory;
+      }
+      addChatMessage(responseText, 'bot', data.data.agent);
+    }
+  })
+  .catch(() => {
+    removeTypingIndicator();
+    addChatMessage('I\'m having trouble connecting to the IBM WatsonX API. Please ensure the Flask server is running on port 5000. Try: `python app.py`', 'bot', 'System');
+  });
+}
+
+function sendQuickMsg(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChatMessage();
+}
+
+function addChatMessage(text, type, agent = null) {
+  const container = document.getElementById('chatMessages');
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'message ' + (type === 'user' ? 'user' : '');
+  div.innerHTML = `
+    <div class="message-avatar ${type === 'user' ? 'user-avatar' : ''}">${type === 'user' ? '👤' : '🤖'}</div>
+    <div>
+      <div class="message-bubble" style="white-space: pre-wrap;">${text}</div>
+      <div class="message-time">${type === 'user' ? 'You' : (agent || 'NutriAgent AI')} · ${time}</div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTypingIndicator() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'message'; div.id = 'typingIndicator';
+  div.innerHTML = `<div class="message-avatar">🤖</div><div class="message-bubble"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function clearChat() {
+  document.getElementById('chatMessages').innerHTML = '';
+  addChatMessage('Chat cleared. How can I help you with your nutrition today?', 'bot');
+}
+
+// ===========================
+// TOAST
+// ===========================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = (type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️') + ' ' + msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3500);
+}
+
+// ===========================
+// INIT
+// ===========================
+window.addEventListener('load', () => {
+  initDashboardCharts();
+  loadWeeklyData();
+  document.getElementById('userGreeting').textContent = 'Welcome, ' + currentUser.name + '!';
+  setTimeout(loadRecentLogs, 500);
+});
+</script>
+</body>
+</html>
