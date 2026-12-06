@@ -187,13 +187,7 @@ NutriAgent AI/
 
 ---
 
-## 🔐 IBM WatsonX Configuration
 
-The IBM credentials are pre-configured:
-- **API Key**: `WeZa7JyY8Eot1io2Xi_GFWuQZky3P7cXMBPfI1PhTGgy`
-- **Project ID**: `45fdc415-4189-4b88-823c-c0d31d9553b0`
-- **Endpoint**: `https://us-south.ml.cloud.ibm.com`
-- **Model**: `ibm/granite-4-0-tiny-preview` (Granite 4 H Small)
 
 ---
 
